@@ -1,10 +1,47 @@
 import { ArrowRight } from 'lucide-react';
 import { useState } from 'react';
 
+const API_KEY = mykey
+const MODEL = "gemini-3.5-flash-lite"; // or check available models in AI Studio
+const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
+
+import axios from 'axios';
+
 const App = () => {
   const [userMsg, setUserMsg] = useState('')
-  const submitFun = (e)=> {
-    e.preventDefault()
+  const [aiContent, setAiContent] = useState('')
+
+  
+  const submitFun = async (e)=> {
+    try {
+     e.preventDefault()
+     
+      const payload = {
+      contents: [
+         {
+          parts: [
+          {
+          text: userMsg.trim()
+        }
+      ]
+    }
+  ]
+}
+    
+    const options = {
+      headers: {
+        "X-goog-api-key": API_KEY
+      }
+    }
+    const {data} = await axios.post(url,payload,options)
+    
+    console.log(data.candidates[0].content.parts[0].text)
+    
+    setAiContent(data.candidates[0].content.parts[0].text)
+  }
+    catch {
+
+    }
 
   }
   return (
@@ -20,12 +57,12 @@ const App = () => {
       <div>
         <div className='flex justify-start'>
           <div className='bg-green-400 w-fit px-4 py-2 rounded mx-2 my-1'>
-            hello baby I love you?
+            {aiContent}
           </div>
         </div>
                <div className='flex justify-end'>
           <div className='bg-purple-400 w-fit px-4 py-2 rounded mx-2 my-1'>
-            Love you too baby
+            {userMsg}
           </div>
         </div>
       </div>
@@ -47,6 +84,7 @@ const App = () => {
         
       </footer>
       </div>
+
     </div>
   )
 }
