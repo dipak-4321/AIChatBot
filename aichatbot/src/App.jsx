@@ -1,7 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import { useState } from 'react';
 
-const API_KEY = 'MYapikey'
+const API_KEY = 'myapikey'
 const MODEL = "gemini-3.5-flash-lite"; // or check available models in AI Studio
 const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
 
@@ -16,7 +16,6 @@ const App = () => {
   const submitFun = async (e)=> {
     try {
      e.preventDefault()
-     setChat(
       setChat((prev)=>[
         ...prev,
         {
@@ -27,7 +26,7 @@ const App = () => {
 
 
       ])
-     )
+     
      
       const payload = {
       contents: [
@@ -71,33 +70,39 @@ const App = () => {
 
   }
   return (
-    <div className=' bg-slate-900 flex justify-center' >
+    <div className=' bg-slate-900 flex justify-center min-h-screen ' >
       
       <div className='min-h-screen  w-9/12 relative '>
-      <img className='h-10/12 w-full ' src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRmyoZo6PuF_cqEbiMkr3kSJNkRKWzPImnIVld-wuU8jA&s=10" alt="" />
-      <div className='absolute top-0 w-full h-full'>
-      <div className='text-center my-4 font-bold text-3xl'>
-        🤖
-        AI CHATBOT
-      </div>
-      <div>
-        {chat.map((id,idx)=>(
-          <div key={idx}>
+        <img className='h-10/12 w-full pb-4 ' src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRmyoZo6PuF_cqEbiMkr3kSJNkRKWzPImnIVld-wuU8jA&s=10" alt="" />
+        <div className='absolute top-0 w-full h-full'>
+          <div className='text-center my-4 font-bold text-3xl'>
+           🤖
+           AI CHATBOT
+          </div>
+          <div>
+            {chat.map((item,idx)=>(
+                <div key={idx}>
+                  {item.sender ===  "me" &&
                     <div className='flex justify-start'>
-          <div className='bg-green-400 w-fit px-4 py-2 rounded mx-2 my-1'>
+                      <div className='bg-green-400 w-fit px-4 py-2 rounded mx-2 my-1'>
+                        {item.message}
+                  
+
+                      </div>
+                    </div>
+                  }
+                  { item.sender === "ai" &&
+                    <div className='flex justify-end'>
+                      <div className='bg-purple-400 w-fit px-4 py-2 rounded mx-2 my-1'>
+                       {item.message}
+                      </div>
+                    </div>
+                  }       
+
+                  </div>
+            ))}
 
           </div>
-        </div>
-               <div className='flex justify-end'>
-          <div className='bg-purple-400 w-fit px-4 py-2 rounded mx-2 my-1'>
-            {userMsg}
-          </div>
-        </div>
-
-          </div>
-        ))}
-
-      </div>
       </div>
        
       <footer className='bg-fuchsia-500 w-full absolute bottom-0 px-4 py-8 rounded'>
