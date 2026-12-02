@@ -1,7 +1,7 @@
 import { ArrowRight } from 'lucide-react';
 import { useState } from 'react';
 
-const API_KEY = mykey
+const API_KEY = 'MYapikey'
 const MODEL = "gemini-3.5-flash-lite"; // or check available models in AI Studio
 const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
 
@@ -9,19 +9,32 @@ import axios from 'axios';
 
 const App = () => {
   const [userMsg, setUserMsg] = useState('')
-  const [aiContent, setAiContent] = useState('')
+  const [chat, setChat] = useState([])
+  
 
   
   const submitFun = async (e)=> {
     try {
      e.preventDefault()
+     setChat(
+      setChat((prev)=>[
+        ...prev,
+        {
+        sender : "me",
+        message : userMsg,
+        createdAt :new Date()
+        }
+
+
+      ])
+     )
      
       const payload = {
       contents: [
          {
           parts: [
           {
-          text: userMsg.trim()
+          text: `Answer this in short ${userMsg.trim()}`
         }
       ]
     }
@@ -36,10 +49,23 @@ const App = () => {
     const {data} = await axios.post(url,payload,options)
     
     console.log(data.candidates[0].content.parts[0].text)
-    
-    setAiContent(data.candidates[0].content.parts[0].text)
+         
+      setChat((prev)=>[
+        ...prev,
+        {
+        sender : "ai",
+        message : data.candidates[0].content.parts[0].text,
+        createdAt :new Date()
+        }
+
+
+      ])
+     
+
+    setUserMsg('')
   }
     catch {
+
 
     }
 
@@ -47,7 +73,7 @@ const App = () => {
   return (
     <div className=' bg-slate-900 flex justify-center' >
       
-      <div className='min-h-screen bg-white w-9/12 relative '>
+      <div className='min-h-screen  w-9/12 relative '>
       <img className='h-10/12 w-full ' src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRmyoZo6PuF_cqEbiMkr3kSJNkRKWzPImnIVld-wuU8jA&s=10" alt="" />
       <div className='absolute top-0 w-full h-full'>
       <div className='text-center my-4 font-bold text-3xl'>
@@ -55,9 +81,11 @@ const App = () => {
         AI CHATBOT
       </div>
       <div>
-        <div className='flex justify-start'>
+        {chat.map((id,idx)=>(
+          <div key={idx}>
+                    <div className='flex justify-start'>
           <div className='bg-green-400 w-fit px-4 py-2 rounded mx-2 my-1'>
-            {aiContent}
+
           </div>
         </div>
                <div className='flex justify-end'>
@@ -65,6 +93,10 @@ const App = () => {
             {userMsg}
           </div>
         </div>
+
+          </div>
+        ))}
+
       </div>
       </div>
        
@@ -84,7 +116,7 @@ const App = () => {
         
       </footer>
       </div>
-
+      
     </div>
   )
 }
